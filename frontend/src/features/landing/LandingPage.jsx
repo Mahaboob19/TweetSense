@@ -13,12 +13,19 @@ import {
   Zap,
 } from 'lucide-react';
 
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+
 import Navbar from '../../components/layout/Navbar';
 
-function handleComingSoon(feature) {
-  toast(`${feature} will be available in its approved development phase.`);
+// Login functionality will be implemented in the Login module.
+function handleLogin() {
+  toast.info('Login functionality is coming soon.');
 }
+
+// ============================================
+// ANALYTICS VISUAL
+// ============================================
 
 function AnalyticsVisual() {
   const bars = [35, 55, 43, 75, 58, 88, 65, 96, 72, 82, 60, 91];
@@ -31,11 +38,13 @@ function AnalyticsVisual() {
 
       <div className="relative z-10">
 
+        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-slate-300">
               TweetSense Intelligence
             </p>
+
             <h3 className="mt-1 text-xl font-bold text-white">
               Sentiment Overview
             </h3>
@@ -46,6 +55,7 @@ function AnalyticsVisual() {
           </div>
         </div>
 
+        {/* Sentiment Statistics */}
         <div className="mt-7 grid grid-cols-3 gap-3">
 
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
@@ -68,13 +78,17 @@ function AnalyticsVisual() {
 
         </div>
 
+        {/* Sentiment Chart */}
         <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4">
 
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-white">
               Sentiment Activity
             </p>
-            <span className="text-xs text-slate-400">Illustrative preview</span>
+
+            <span className="text-xs text-slate-400">
+              Illustrative preview
+            </span>
           </div>
 
           <div className="mt-5 flex h-36 items-end justify-between gap-2">
@@ -93,8 +107,10 @@ function AnalyticsVisual() {
           </div>
         </div>
 
+        {/* Insight Message */}
         <div className="mt-5 flex items-center gap-3 rounded-xl border border-cyan-300/20 bg-cyan-300/10 p-4">
           <Sparkles className="shrink-0 text-cyan-300" size={21} />
+
           <p className="text-sm leading-6 text-slate-200">
             Understand public opinion through structured sentiment analysis.
           </p>
@@ -105,11 +121,17 @@ function AnalyticsVisual() {
   );
 }
 
+// ============================================
+// HERO SECTION
+// ============================================
+
 function HeroSection() {
   return (
     <section className="grid items-center gap-12 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
 
+      {/* Hero Content */}
       <div>
+
         <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
           <Sparkles size={16} />
           Social Media Sentiment Intelligence
@@ -117,6 +139,7 @@ function HeroSection() {
 
         <h1 className="mt-7 max-w-2xl text-4xl font-extrabold leading-[1.15] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
           Understand public opinion.
+
           <span className="mt-2 block text-blue-700">
             Discover what people really feel.
           </span>
@@ -128,26 +151,29 @@ function HeroSection() {
           emotions behind every tweet.
         </p>
 
+        {/* Hero Actions */}
         <div className="mt-9 flex flex-wrap gap-4">
-          <button
-            type="button"
-            onClick={() => handleComingSoon('Registration')}
+
+          <Link
+            to="/register"
             className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-7 py-4 font-semibold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-1 hover:bg-blue-800"
           >
             Get Started
             <ArrowRight size={19} />
-          </button>
+          </Link>
 
-          <button
-            type="button"
-            onClick={() => handleComingSoon('Login')}
+          <Link
+            to="/login?type=personal"
             className="rounded-xl border border-slate-300 bg-white px-7 py-4 font-semibold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50"
           >
             Login
-          </button>
+          </Link>
+
         </div>
 
+        {/* Trust Indicators */}
         <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-slate-500">
+
           <span className="flex items-center gap-2">
             <ShieldCheck size={17} className="text-emerald-600" />
             Insight-driven analysis
@@ -157,19 +183,28 @@ function HeroSection() {
             <Zap size={17} className="text-blue-600" />
             ML-powered intelligence
           </span>
+
         </div>
       </div>
 
+      {/* Hero Illustration */}
       <div className="relative">
+
         <div className="absolute -inset-5 rounded-full bg-blue-100/70 blur-3xl" />
+
         <div className="relative">
           <AnalyticsVisual />
         </div>
+
       </div>
 
     </section>
   );
 }
+
+// ============================================
+// USER TYPE DATA
+// ============================================
 
 const userTypes = [
   {
@@ -178,6 +213,7 @@ const userTypes = [
       'Understand how customers perceive your brand and make informed business decisions using social media insights.',
     icon: Building2,
     color: 'blue',
+    route: '/login?type=business',
     features: [
       'Brand Sentiment Analysis',
       'Customer Opinion Insights',
@@ -191,6 +227,7 @@ const userTypes = [
       'Explore public opinions and understand the sentiment behind individual tweets and social media conversations.',
     icon: UserRound,
     color: 'teal',
+    route: '/login?type=personal',
     features: [
       'Single Tweet Analysis',
       'Bulk Tweet Analysis',
@@ -199,6 +236,10 @@ const userTypes = [
     ],
   },
 ];
+
+// ============================================
+// USER TYPE CARDS
+// ============================================
 
 function UserTypeCards() {
   return (
@@ -217,6 +258,8 @@ function UserTypeCards() {
                 : 'border-teal-100 bg-teal-50/60'
             }`}
           >
+
+            {/* User Icon */}
             <div
               className={`flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-lg ${
                 isBusiness ? 'bg-blue-700' : 'bg-teal-600'
@@ -225,14 +268,17 @@ function UserTypeCards() {
               <Icon size={27} />
             </div>
 
+            {/* User Title */}
             <h2 className="mt-6 text-2xl font-bold text-slate-900">
               {user.title}
             </h2>
 
+            {/* Description */}
             <p className="mt-3 max-w-xl leading-7 text-slate-600">
               {user.description}
             </p>
 
+            {/* Features */}
             <div className="mt-6 flex flex-wrap gap-2">
               {user.features.map((feature) => (
                 <span
@@ -244,18 +290,19 @@ function UserTypeCards() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleComingSoon(user.title)}
+            {/* Registration Navigation */}
+            <Link
+              to={user.route}
               className={`mt-8 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-4 font-semibold text-white transition hover:-translate-y-0.5 ${
-                isBusiness
-                  ? 'bg-blue-700 hover:bg-blue-800'
-                  : 'bg-teal-600 hover:bg-teal-700'
-              }`}
+              isBusiness
+              ? 'bg-blue-700 hover:bg-blue-800'
+              : 'bg-teal-600 hover:bg-teal-700'
+               }`}
             >
               Continue as {user.title}
               <ArrowRight size={19} />
-            </button>
+            </Link>
+
           </article>
         );
       })}
@@ -263,6 +310,10 @@ function UserTypeCards() {
     </section>
   );
 }
+
+// ============================================
+// FEATURE DATA
+// ============================================
 
 const features = [
   {
@@ -288,11 +339,16 @@ const features = [
   },
 ];
 
+// ============================================
+// FEATURE HIGHLIGHTS
+// ============================================
+
 function FeatureHighlights() {
   return (
     <section className="py-20">
 
       <div className="mb-10 max-w-2xl">
+
         <p className="text-sm font-bold uppercase tracking-widest text-blue-700">
           Platform Capabilities
         </p>
@@ -305,9 +361,11 @@ function FeatureHighlights() {
           Discover the capabilities that help transform social media
           conversations into actionable information.
         </p>
+
       </div>
 
       <div className="grid gap-5 md:grid-cols-3">
+
         {features.map((feature) => {
           const Icon = feature.icon;
 
@@ -316,7 +374,10 @@ function FeatureHighlights() {
               key={feature.title}
               className="rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/60"
             >
-              <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${feature.color}`}>
+
+              <div
+                className={`flex h-12 w-12 items-center justify-center rounded-xl ${feature.color}`}
+              >
                 <Icon size={23} />
               </div>
 
@@ -327,28 +388,44 @@ function FeatureHighlights() {
               <p className="mt-3 text-sm leading-7 text-slate-600">
                 {feature.description}
               </p>
+
             </article>
           );
         })}
+
       </div>
 
     </section>
   );
 }
 
+// ============================================
+// FOOTER
+// ============================================
+
 function Footer() {
   return (
     <footer className="border-t border-slate-200 py-7">
+
       <div className="flex flex-col items-center justify-between gap-3 text-sm text-slate-500 sm:flex-row">
+
         <p>
           © {new Date().getFullYear()} TweetSense. All rights reserved.
         </p>
 
-        <p>Understand opinions. Discover insights.</p>
+        <p>
+          Understand opinions. Discover insights.
+        </p>
+
       </div>
+
     </footer>
   );
 }
+
+// ============================================
+// LANDING PAGE
+// ============================================
 
 function LandingPage() {
   return (
@@ -367,9 +444,11 @@ function LandingPage() {
       </main>
 
       <div className="border-t border-slate-200 bg-slate-50">
+
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <Footer />
         </div>
+
       </div>
 
     </div>

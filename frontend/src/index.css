@@ -54,3 +54,96 @@ select:focus-visible {
   background: #dbeafe;
   color: #1e40af;
 }
+
+
+
+
+/* =================================
+   TweetSense Global Dark Mode
+================================= */
+
+:root[data-theme="dark"] body {
+  background-color: #080d20;
+  color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .bg-white {
+  background-color: #111831 !important;
+}
+
+:root[data-theme="dark"] .bg-slate-50 {
+  background-color: #080d20 !important;
+}
+
+:root[data-theme="dark"] .bg-slate-100 {
+  background-color: #151e39 !important;
+}
+
+:root[data-theme="dark"] .bg-slate-200 {
+  background-color: #202b49 !important;
+}
+
+:root[data-theme="dark"] .text-slate-900 {
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+:root[data-theme="dark"] .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+:root[data-theme="dark"] .text-slate-600,
+:root[data-theme="dark"] .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+:root[data-theme="dark"] .border-slate-100,
+:root[data-theme="dark"] .border-slate-200 {
+  border-color: #263452 !important;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background-color: #0b1228;
+  color: #f1f5f9;
+  border-color: #263452;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #71819d;
+}
+
+:root[data-theme="dark"] .bg-blue-50 {
+  background-color: #172449 !important;
+}
+
+:root[data-theme="dark"] .bg-teal-50 {
+  background-color: #10313b !important;
+}
+
+:root[data-theme="dark"] .bg-rose-50 {
+  background-color: #351b31 !important;
+}
+
+:root[data-theme="dark"] .bg-amber-50 {
+  background-color: #382b16 !important;
+}
+
+:root[data-theme="dark"] .text-blue-800,
+:root[data-theme="dark"] .text-blue-700 {
+  color: #93c5fd !important;
+}
+
+:root[data-theme="dark"] .text-teal-700 {
+  color: #5eead4 !important;
+}
+
+:root[data-theme="dark"] .shadow-sm,
+:root[data-theme="dark"] .shadow-md {
+  --tw-shadow-color: rgb(0 0 0 / 20%);
+}

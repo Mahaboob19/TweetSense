@@ -1,13 +1,16 @@
 import { Activity, ChevronDown, Globe2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 function Navbar() {
   const handleLanguage = () => {
     toast('English is currently the available language.');
   };
 
+  const navigate = useNavigate();
+
   const handleLogin = () => {
-    toast('Login module will be implemented in its approved development phase.');
+    navigate('/login?type=personal');
   };
 
   return (
