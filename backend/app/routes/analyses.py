@@ -36,6 +36,8 @@ def analyze_single(
         content=payload.content,
         title=payload.title,
         source=payload.source,
+        include_in_brand_analytics=payload.include_in_brand_analytics,
+        brand_name=payload.brand_name,
     )
 
 
@@ -49,6 +51,8 @@ def analyze_long(
         content=payload.content,
         title=payload.title,
         source=payload.source,
+        include_in_brand_analytics=payload.include_in_brand_analytics,
+        brand_name=payload.brand_name,
     )
 
 
@@ -63,6 +67,8 @@ def analyze_multiple(
         comments=payload.comments,
         title=payload.title,
         source=payload.source,
+        include_in_brand_analytics=payload.include_in_brand_analytics,
+        brand_name=payload.brand_name,
     )
 
 
@@ -70,6 +76,8 @@ def analyze_multiple(
 async def analyze_multiple_csv_upload(
     file: UploadFile = File(...),
     title: str | None = Form(default=None),
+    include_in_brand_analytics: bool = Form(default=False),
+    brand_name: str | None = Form(default=None),
     current_user: dict = Depends(get_current_user),
 ):
     filename = (file.filename or "").lower()
@@ -108,6 +116,8 @@ async def analyze_multiple_csv_upload(
         content=decoded,
         title=title or file.filename,
         source="CSV Upload",
+        include_in_brand_analytics=include_in_brand_analytics,
+        brand_name=brand_name,
     )
 
 

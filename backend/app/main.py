@@ -11,12 +11,14 @@ from app.database.connection import (
 from app.routes.analyses import router as analyses_router
 from app.routes.assistant import router as assistant_router
 from app.routes.auth import router as auth_router
+from app.routes.business import router as business_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.notifications import router as notifications_router
 from app.routes.users import router as users_router
 from app.services.analysis_service import create_analysis_indexes
 from app.services.assistant_service import create_assistant_indexes
 from app.services.auth_service import create_user_indexes
+from app.services.business_service import create_business_indexes
 from app.services.notification_service import create_notification_indexes
 
 
@@ -27,6 +29,7 @@ async def lifespan(app: FastAPI):
     create_analysis_indexes()
     create_notification_indexes()
     create_assistant_indexes()
+    create_business_indexes()
 
     yield
 
@@ -56,6 +59,7 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(analyses_router)
 app.include_router(dashboard_router)
+app.include_router(business_router)
 app.include_router(notifications_router)
 app.include_router(assistant_router)
 

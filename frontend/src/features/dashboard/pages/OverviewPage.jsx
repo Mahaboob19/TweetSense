@@ -10,15 +10,25 @@ import SentimentOverview from "../components/SentimentOverview";
 import EmotionIntelligence from "../components/EmotionIntelligence";
 import RecentAnalyses from "../components/RecentAnalyses";
 import PersonalInsights from "../components/PersonalInsights";
+import BusinessOverviewPage from "../../business/pages/BusinessOverviewPage";
 import { getDashboardOverview } from "../../../services/dashboardService";
 
 export default function OverviewPage({ user }) {
+  const isBusiness = user?.account_type === "business";
+  if (isBusiness) {
+    return <BusinessOverviewPage user={user} />;
+  }
+
+  return <PersonalOverviewPage user={user} />;
+}
+
+function PersonalOverviewPage({ user }) {
   const navigate = useNavigate();
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const isBusiness = user?.account_type === "business";
+  const isBusiness = false;
 
   const fetchOverview = async (query = "") => {
     try {

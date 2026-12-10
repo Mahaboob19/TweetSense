@@ -15,11 +15,21 @@ export const analyzeMultipleComments = async (payload) => {
   return response.data;
 };
 
-export const uploadMultipleCsv = async (file, title) => {
+export const uploadMultipleCsv = async (
+  file,
+  title,
+  { includeInBrandAnalytics = false, brandName } = {}
+) => {
   const formData = new FormData();
   formData.append('file', file);
   if (title) {
     formData.append('title', title);
+  }
+  if (includeInBrandAnalytics) {
+    formData.append('include_in_brand_analytics', 'true');
+  }
+  if (brandName) {
+    formData.append('brand_name', brandName);
   }
   const response = await api.post('/analyses/multiple/upload-csv', formData, {
     headers: {

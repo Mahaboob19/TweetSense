@@ -7,8 +7,13 @@ const MAX_CHARACTERS = 25000;
 const SAMPLE_POST =
   "I recently tried this new smartphone and I am genuinely impressed with its performance. The camera quality is excellent, the battery lasts all day, and the display is beautiful. However, the phone gets slightly warm during heavy gaming, and the price is a little higher than expected. Overall, I am happy with the purchase.";
 
-export default function SinglePostForm({ onAnalyze, isSubmitting = false }) {
+export default function SinglePostForm({
+  onAnalyze,
+  isSubmitting = false,
+  isBusiness = false,
+}) {
   const [content, setContent] = useState("");
+  const [includeInBrand, setIncludeInBrand] = useState(false);
 
   const handleSample = () => {
     setContent(SAMPLE_POST);
@@ -19,7 +24,11 @@ export default function SinglePostForm({ onAnalyze, isSubmitting = false }) {
 
     if (!content.trim() || isSubmitting) return;
 
-    onAnalyze?.(content.trim());
+    if (isBusiness) {
+      onAnalyze?.({ content: content.trim(), includeInBrand });
+    } else {
+      onAnalyze?.(content.trim());
+    }
   };
 
   return (
@@ -60,20 +69,34 @@ export default function SinglePostForm({ onAnalyze, isSubmitting = false }) {
         className="min-h-48 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
       />
 
-      {/* Character Counter */}
+      {/* Character Counter & Business Option */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-slate-500">
-          {content.length.toLocaleString()} / 25,000 characters
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs text-slate-500">
+            {content.length.toLocaleString()} / 25,000 characters
+          </p>
 
-        {content.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setContent("")}
-            className="text-xs font-medium text-slate-500 hover:text-rose-600"
-          >
-            Clear text
-          </button>
+          {content.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setContent("")}
+              className="text-xs font-medium text-slate-500 hover:text-rose-600"
+            >
+              Clear text
+            </button>
+          )}
+        </div>
+
+        {isBusiness && (
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={includeInBrand}
+              onChange={(e) => setIncludeInBrand(e.target.checked)}
+              className="h-4 w-4 rounded accent-blue-700"
+            />
+            Include this feedback in Business Brand Analytics
+          </label>
         )}
       </div>
 

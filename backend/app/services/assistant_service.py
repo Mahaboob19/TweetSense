@@ -125,6 +125,30 @@ def _generate_grounded_reply(
     stats = overview["stats"]
     total = stats["total_analyses"]
 
+    if total == 0 and user.get("account_type") == "business":
+        from app.services.business_service import get_business_overview
+
+        biz = get_business_overview(user, period="all")
+        kpis = biz["kpis"]
+        if kpis["total_mentions"] > 0:
+            topics_str = ", ".join(
+                f"{t['topic']} ({t['count']})" for t in biz.get("trending_topics", [])[:4]
+            )
+            reply = (
+                f"Here is your live **{biz['selected_brand']}** Brand Intelligence snapshot across **{kpis['total_mentions']}** monitored records:\n"
+                f"- **Brand Health Score**: {kpis['health_score']}/100 ({kpis['health_status']})\n"
+                f"- **Positive Sentiment**: {kpis['positive_pct']}% ({kpis['positive_count']} records)\n"
+                f"- **Issues Detected**: {kpis['issues_detected']} ({kpis['negative_pct']}% negative, {kpis['mixed_pct']}% mixed)\n"
+                f"- **Risk Status**: {biz['risk_monitor']['level']}\n"
+                f"- **Top Topics**: {topics_str or 'General Feedback'}"
+            )
+            suggestions = [
+                f"What are the main risks for {biz['selected_brand']}?",
+                "Which topics have the most negative mentions?",
+                "What improvements should I prioritize?",
+            ]
+            return reply, suggestions
+
     if total == 0:
         reply = (
             "You haven't saved any sentiment analyses yet. "

@@ -23,10 +23,28 @@ from app.services.sentiment_engine import (  # noqa: E402
 def client() -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         db = get_database()
-        for coll in ["users", "analyses", "notifications", "assistant_chats", "password_resets"]:
+        for coll in [
+            "users",
+            "analyses",
+            "notifications",
+            "assistant_chats",
+            "password_resets",
+            "brand_records",
+            "business_reports",
+            "business_insights",
+        ]:
             db[coll].delete_many({})
         yield test_client
-        for coll in ["users", "analyses", "notifications", "assistant_chats", "password_resets"]:
+        for coll in [
+            "users",
+            "analyses",
+            "notifications",
+            "assistant_chats",
+            "password_resets",
+            "brand_records",
+            "business_reports",
+            "business_insights",
+        ]:
             db[coll].delete_many({})
 
 
@@ -336,3 +354,80 @@ def test_full_personal_and_business_user_workflow(client: TestClient):
     assert del_res.status_code == 200
     after_del = client.get(f"/api/v1/analyses/{single_id}", headers=headers)
     assert after_del.status_code == 404
+
+    # 12. Personal user is blocked from Business-only endpoints
+    forbidden_biz = client.get("/api/v1/business/overview", headers=headers)
+    assert forbidden_biz.status_code == 403
+
+    # 13. Business Intelligence workflow (demo, overview, brand analysis, xray, competitors, trends, reports)
+    demo_res = client.post("/api/v1/business/data-sources/load-demo", headers=biz_headers)
+    assert demo_res.status_code == 201
+    assert demo_res.json()["inserted_count"] >= 20
+
+    biz_ov = client.get("/api/v1/business/overview?period=7d", headers=biz_headers)
+    assert biz_ov.status_code == 200
+    assert biz_ov.json()["selected_brand"] == "Acme Corp"
+    assert biz_ov.json()["kpis"]["total_mentions"] >= 15
+
+    brand_an = client.get("/api/v1/business/brand-analysis?period=7d", headers=biz_headers)
+    assert brand_an.status_code == 200
+    assert brand_an.json()["health_score"]["score"] > 0
+    assert len(brand_an.json()["records"]) >= 10
+
+    xray = client.post(
+        "/api/v1/business/opinion-xray/analyze",
+        headers=biz_headers,
+        json={
+            "content": "The interface is amazing, however delivery took too long.",
+            "include_in_brand_analytics": True,
+        },
+    )
+    assert xray.status_code == 200
+    assert xray.json()["sentiment"] == "MIXED"
+    assert xray.json()["saved_record"] is not None
+
+    comp_imp = client.post(
+        "/api/v1/business/competitors/import",
+        headers=biz_headers,
+        json={
+            "brand_name": "RivalX",
+            "content": "RivalX support is terrible and buggy.\nRivalX delivery is super slow.",
+        },
+    )
+    assert comp_imp.status_code == 201
+    assert comp_imp.json()["imported_count"] == 2
+
+    comp_res = client.get(
+        "/api/v1/business/competitors?your_brand=Acme%20Corp&comp_a=RivalX&comp_b=Brand%20C",
+        headers=biz_headers,
+    )
+    assert comp_res.status_code == 200
+    assert len(comp_res.json()["comparison"]) == 3
+
+    trends = client.get("/api/v1/business/trends?period=7d", headers=biz_headers)
+    assert trends.status_code == 200
+    assert len(trends.json()["top_topics"]) >= 3
+
+    insights_ref = client.post(
+        "/api/v1/business/reports/refresh-insights",
+        headers=biz_headers,
+        json={"brand": "Acme Corp", "period": "7d"},
+    )
+    assert insights_ref.status_code == 200
+    assert insights_ref.json()["summary"]
+
+    rep_gen = client.post(
+        "/api/v1/business/reports/generate",
+        headers=biz_headers,
+        json={"brand": "Acme Corp", "period": "7d"},
+    )
+    assert rep_gen.status_code == 201
+    rep_id = rep_gen.json()["id"]
+
+    dl_csv = client.get(f"/api/v1/business/reports/{rep_id}/download?format=csv", headers=biz_headers)
+    assert dl_csv.status_code == 200
+    assert "text/csv" in dl_csv.headers["content-type"]
+
+    dl_xls = client.get(f"/api/v1/business/reports/{rep_id}/download?format=xls", headers=biz_headers)
+    assert dl_xls.status_code == 200
+    assert "application/vnd.ms-excel" in dl_xls.headers["content-type"]

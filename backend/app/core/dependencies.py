@@ -54,3 +54,14 @@ def get_current_user(
         )
 
     return user
+
+
+def get_current_business_user(
+    current_user: dict = Depends(get_current_user),
+):
+    if current_user.get("account_type") != "business":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Business account required to access this resource.",
+        )
+    return current_user

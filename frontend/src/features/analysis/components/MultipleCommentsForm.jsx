@@ -17,10 +17,15 @@ The battery life is disappointing and does not last long.
 Great product overall, but the price is too high.
 The design is beautiful and performance is smooth.`;
 
-export default function MultipleCommentsForm({ onAnalyze, isSubmitting = false }) {
+export default function MultipleCommentsForm({
+  onAnalyze,
+  isSubmitting = false,
+  isBusiness = false,
+}) {
   const [content, setContent] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [isReading, setIsReading] = useState(false);
+  const [includeInBrand, setIncludeInBrand] = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -82,7 +87,7 @@ export default function MultipleCommentsForm({ onAnalyze, isSubmitting = false }
 
     if ((!content.trim() && !selectedFile) || isSubmitting) return;
 
-    onAnalyze?.({ content: content.trim(), file: selectedFile });
+    onAnalyze?.({ content: content.trim(), file: selectedFile, includeInBrand });
   };
 
   return (
@@ -193,7 +198,21 @@ export default function MultipleCommentsForm({ onAnalyze, isSubmitting = false }
       </div>
 
       {/* Analyze */}
-      <div className="mt-5 flex justify-end">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        {isBusiness ? (
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={includeInBrand}
+              onChange={(e) => setIncludeInBrand(e.target.checked)}
+              className="h-4 w-4 rounded accent-blue-700"
+            />
+            Include this feedback in Business Brand Analytics
+          </label>
+        ) : (
+          <span />
+        )}
+
         <button
           type="submit"
           disabled={(!content.trim() && !selectedFile) || isReading || isSubmitting}

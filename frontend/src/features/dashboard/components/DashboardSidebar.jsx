@@ -9,15 +9,37 @@ import {
   Sparkles,
   LogOut,
   X,
+  BarChart3,
+  FileText,
+  ScanSearch,
+  Scale,
+  TrendingUp,
+  FileBarChart2,
+  Database,
+  Bell,
 } from "lucide-react";
 import { useLanguage } from "../../../context/LanguageContext";
 
-const menuItems = [
+const personalMenuItems = [
   { label: "Overview", icon: LayoutDashboard, path: "/dashboard" },
   { label: "Analyze Tweet", icon: MessageSquare, path: "/analyze-tweet" },
   { label: "Analyze Long Post", icon: Layers, path: "/analyze-long-post" },
   { label: "Analyze Multiple Comments", icon: ChartColumn, path: "/analyze-comments" },
   { label: "My History", icon: History, path: "/history" },
+  { label: "Settings", icon: Settings, path: "/settings" },
+];
+
+const businessMenuItems = [
+  { label: "Overview", icon: LayoutDashboard, path: "/dashboard" },
+  { label: "Brand Analysis", icon: BarChart3, path: "/brand-analysis" },
+  { label: "Analyze Content", icon: FileText, path: "/analyze-content" },
+  { label: "Opinion X-Ray", icon: ScanSearch, path: "/opinion-xray" },
+  { label: "Competitor Comparison", icon: Scale, path: "/competitor-comparison" },
+  { label: "Trends & Insights", icon: TrendingUp, path: "/trends-insights" },
+  { label: "Reports & AI", icon: FileBarChart2, path: "/reports-ai" },
+  { label: "Data Sources", icon: Database, path: "/data-sources" },
+  { label: "My History", icon: History, path: "/history" },
+  { label: "Notifications", icon: Bell, path: "/notifications" },
   { label: "Settings", icon: Settings, path: "/settings" },
 ];
 
@@ -28,7 +50,11 @@ export default function DashboardSidebar({
   onLogout,
   mobileOpen = false,
   onCloseMobile,
+  unreadNotifications = 0,
 }) {
+  const isBusiness = user?.account_type === "business";
+  const menuItems = isBusiness ? businessMenuItems : personalMenuItems;
+
   const initials =
     user?.full_name
       ?.split(" ")
@@ -44,13 +70,17 @@ export default function DashboardSidebar({
     "Analyze Tweet": t("analyzeTweet"),
     "Analyze Long Post": t("analyzeLongPost"),
     "Analyze Multiple Comments": t("analyzeComments"),
+    "Analyze Content": t("analyzeContent"),
     "My History": t("history"),
+    Notifications: t("notifications"),
     Settings: t("settings"),
   };
 
   const accountBadge =
-    user?.account_type === "business"
-      ? user?.company_name || "Business Account"
+    isBusiness
+      ? user?.company_name
+        ? `Business · ${user.company_name}`
+        : "Business Account"
       : t("personalAccount");
 
   const handleItemClick = (item) => {
@@ -88,10 +118,12 @@ export default function DashboardSidebar({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const active = activeItem === item.label;
+          const showBadge =
+            isBusiness && item.label === "Notifications" && unreadNotifications > 0;
 
           return (
             <button
@@ -99,16 +131,25 @@ export default function DashboardSidebar({
               type="button"
               onClick={() => handleItemClick(item)}
               aria-current={active ? "page" : undefined}
-              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
+              className={`flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition ${
                 active
                   ? "bg-blue-700 text-white shadow-md shadow-blue-700/20"
                   : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"
               }`}
             >
-              <Icon size={19} className="shrink-0" />
-              <span className="truncate">
+              <Icon size={18} className="shrink-0" />
+              <span className="min-w-0 flex-1 truncate">
                 {translatedLabels[item.label] || item.label}
               </span>
+              {showBadge && (
+                <span
+                  className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                    active ? "bg-white text-blue-700" : "bg-rose-600 text-white"
+                  }`}
+                >
+                  {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                </span>
+              )}
             </button>
           );
         })}

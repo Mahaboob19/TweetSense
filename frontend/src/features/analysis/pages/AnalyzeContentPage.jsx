@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { BrainCircuit } from "lucide-react";
 
@@ -34,40 +34,70 @@ const analysisModes = {
   },
 };
 
-export default function AnalyzeContentPage({ user, mode = "single" }) {
+export default function AnalyzeContentPage({ user, mode = "single", unified = false }) {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isBusiness = user?.account_type === "business";
+
+  const effectiveMode =
+    unified && analysisModes[searchParams.get("mode")]
+      ? searchParams.get("mode")
+      : mode;
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState(null);
 
-  const currentMode = analysisModes[mode] || analysisModes.single;
+  const currentMode = analysisModes[effectiveMode] || analysisModes.single;
 
   const handleModeSwitch = (targetMode) => {
     const target = analysisModes[targetMode];
-    if (target) {
-      setResult(null);
-      navigate(target.route);
+    if (!target) return;
+    setResult(null);
+    if (unified || isBusiness) {
+      setSearchParams({ mode: targetMode });
+      if (!unified) navigate(`/analyze-content?mode=${targetMode}`);
+      return;
     }
+    navigate(target.route);
   };
 
   const handleAnalyze = async (input) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
+    const isObj = input && typeof input === "object";
+    const text = isObj ? input.content || "" : input;
+    const includeInBrand = isBusiness && isObj ? Boolean(input.includeInBrand) : false;
+
     try {
       let data;
-      if (mode === "single") {
-        data = await analyzeSinglePost({ content: input });
-      } else if (mode === "long") {
-        data = await analyzeLongPost({ content: input });
-      } else if (input && typeof input === "object" && input.file) {
-        data = await uploadMultipleCsv(input.file);
+      if (effectiveMode === "single") {
+        data = await analyzeSinglePost({
+          content: text,
+          include_in_brand_analytics: includeInBrand,
+        });
+      } else if (effectiveMode === "long") {
+        data = await analyzeLongPost({
+          content: text,
+          include_in_brand_analytics: includeInBrand,
+        });
+      } else if (isObj && input.file) {
+        data = await uploadMultipleCsv(input.file, undefined, {
+          includeInBrandAnalytics: includeInBrand,
+        });
       } else {
-        const text = typeof input === "string" ? input : input?.content || "";
-        data = await analyzeMultipleComments({ content: text });
+        data = await analyzeMultipleComments({
+          content: text,
+          include_in_brand_analytics: includeInBrand,
+        });
       }
 
       setResult(data);
-      toast.success("Sentiment analysis completed and saved!");
+      toast.success(
+        includeInBrand
+          ? "Analysis completed and added to Business Brand Analytics!"
+          : "Sentiment analysis completed and saved!"
+      );
     } catch (error) {
       const detail = error.response?.data?.detail;
       toast.error(
@@ -81,37 +111,60 @@ export default function AnalyzeContentPage({ user, mode = "single" }) {
   };
 
   return (
-    <DashboardShell activeItem={currentMode.activeItem} user={user}>
+    <DashboardShell
+      activeItem={isBusiness ? "Analyze Content" : currentMode.activeItem}
+      user={user}
+    >
       <main className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-5 md:p-8">
         {/* Page Heading */}
         <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-blue-700">
-              <BrainCircuit size={18} />
-              TWEETSENSE ANALYSIS
-            </div>
+            {!isBusiness && (
+              <div className="flex items-center gap-2 text-sm font-semibold text-blue-700">
+                <BrainCircuit size={18} />
+                TWEETSENSE ANALYSIS
+              </div>
+            )}
 
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              {currentMode.title}
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {isBusiness ? "Analyze Content" : currentMode.title}
             </h1>
+
+            {isBusiness && (
+              <p className="mt-1 text-sm text-slate-500">
+                Unified TweetSense Sentiment Engine · Aspect-Based Sentiment · Opinion X-Ray
+              </p>
+            )}
           </div>
 
-          <AnalysisModeSelector activeMode={mode} onSelect={handleModeSwitch} />
+          <AnalysisModeSelector
+            activeMode={effectiveMode}
+            onSelect={handleModeSwitch}
+          />
         </section>
 
         {/* Dynamic Analysis Form */}
-        {mode === "single" && (
-          <SinglePostForm onAnalyze={handleAnalyze} isSubmitting={isSubmitting} />
+        {effectiveMode === "single" && (
+          <SinglePostForm
+            onAnalyze={handleAnalyze}
+            isSubmitting={isSubmitting}
+            isBusiness={isBusiness}
+          />
         )}
 
-        {mode === "long" && (
-          <LongPostForm onAnalyze={handleAnalyze} isSubmitting={isSubmitting} />
+        {effectiveMode === "long" && (
+          <LongPostForm
+            onAnalyze={handleAnalyze}
+            isSubmitting={isSubmitting}
+            isBusiness={isBusiness}
+          />
         )}
 
-        {mode === "multiple" && (
+        {effectiveMode === "multiple" && (
           <MultipleCommentsForm
             onAnalyze={handleAnalyze}
             isSubmitting={isSubmitting}
+            isBusiness={isBusiness}
           />
         )}
 
@@ -128,13 +181,13 @@ export default function AnalyzeContentPage({ user, mode = "single" }) {
             </h3>
 
             <p className="mt-1 text-xs leading-5 text-slate-600">
-              {mode === "single" &&
+              {effectiveMode === "single" &&
                 "Analyze individual tweets, comments and short customer opinions to identify sentiment, emotions, and key signals."}
 
-              {mode === "long" &&
+              {effectiveMode === "long" &&
                 "Analyze lengthy reviews and multi-paragraph feedback with paragraph breakdowns, aspect tables, and Opinion X-Ray."}
 
-              {mode === "multiple" &&
+              {effectiveMode === "multiple" &&
                 "Analyze multiple customer comments together using text input or CSV upload for aggregate sentiment insights."}
             </p>
           </div>

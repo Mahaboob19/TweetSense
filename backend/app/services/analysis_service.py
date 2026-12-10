@@ -13,6 +13,7 @@ from fastapi import HTTPException, status
 from pymongo import DESCENDING
 
 from app.database.connection import get_database
+from app.services.business_service import ingest_analysis_into_brand_records
 from app.services.notification_service import evaluate_analysis_alerts
 from app.services.sentiment_engine import (
     analyze_long_post,
@@ -64,7 +65,12 @@ def serialize_analysis(doc: dict[str, Any], include_details: bool = True) -> dic
     return payload
 
 
-def _persist_analysis(user: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+def _persist_analysis(
+    user: dict[str, Any],
+    result: dict[str, Any],
+    include_in_brand_analytics: bool = False,
+    brand_name: str | None = None,
+) -> dict[str, Any]:
     database = get_database()
     now = datetime.now(timezone.utc)
 
@@ -80,6 +86,13 @@ def _persist_analysis(user: dict[str, Any], result: dict[str, Any]) -> dict[str,
     insert_res = database["analyses"].insert_one(doc)
     doc["_id"] = insert_res.inserted_id
 
+    # Ingest into brand monitoring if requested by business user
+    if include_in_brand_analytics and user.get("account_type") == "business":
+        try:
+            ingest_analysis_into_brand_records(user, doc, brand_name=brand_name)
+        except Exception:
+            pass
+
     # Evaluate automated alerts without failing analysis save
     try:
         evaluate_analysis_alerts(user, doc)
@@ -94,9 +107,16 @@ def run_and_save_single_analysis(
     content: str,
     title: str | None = None,
     source: str = "Manual Submission",
+    include_in_brand_analytics: bool = False,
+    brand_name: str | None = None,
 ) -> dict[str, Any]:
     result = analyze_single_post(content=content, title=title, source=source)
-    return _persist_analysis(user, result)
+    return _persist_analysis(
+        user,
+        result,
+        include_in_brand_analytics=include_in_brand_analytics,
+        brand_name=brand_name,
+    )
 
 
 def run_and_save_long_analysis(
@@ -104,9 +124,16 @@ def run_and_save_long_analysis(
     content: str,
     title: str | None = None,
     source: str = "Manual Submission",
+    include_in_brand_analytics: bool = False,
+    brand_name: str | None = None,
 ) -> dict[str, Any]:
     result = analyze_long_post(content=content, title=title, source=source)
-    return _persist_analysis(user, result)
+    return _persist_analysis(
+        user,
+        result,
+        include_in_brand_analytics=include_in_brand_analytics,
+        brand_name=brand_name,
+    )
 
 
 def run_and_save_multiple_analysis(
@@ -115,6 +142,8 @@ def run_and_save_multiple_analysis(
     comments: list[str] | None = None,
     title: str | None = None,
     source: str = "Manual Submission",
+    include_in_brand_analytics: bool = False,
+    brand_name: str | None = None,
 ) -> dict[str, Any]:
     if comments and any(c.strip() for c in comments):
         parsed = [c.strip() for c in comments if c and c.strip()]
@@ -141,7 +170,12 @@ def run_and_save_multiple_analysis(
         title=title,
         source=source,
     )
-    return _persist_analysis(user, result)
+    return _persist_analysis(
+        user,
+        result,
+        include_in_brand_analytics=include_in_brand_analytics,
+        brand_name=brand_name,
+    )
 
 
 def list_user_analyses(

@@ -13,6 +13,15 @@ import HistoryPage from "./features/history/pages/HistoryPage";
 import SettingsPage from "./features/settings/pages/SettingsPage";
 import AiAssistantPage from "./features/assistant/pages/AiAssistantPage";
 
+import BusinessRoute from "./features/business/components/BusinessRoute";
+import BrandAnalysisPage from "./features/business/pages/BrandAnalysisPage";
+import OpinionXRayPage from "./features/business/pages/OpinionXRayPage";
+import CompetitorComparisonPage from "./features/business/pages/CompetitorComparisonPage";
+import TrendsInsightsPage from "./features/business/pages/TrendsInsightsPage";
+import ReportsAiPage from "./features/business/pages/ReportsAiPage";
+import DataSourcesPage from "./features/business/pages/DataSourcesPage";
+import NotificationsPage from "./features/business/pages/NotificationsPage";
+
 import { LanguageProvider } from "./context/LanguageContext";
 import { ThemeProvider } from "./context/ThemeContext";
 
@@ -108,6 +117,88 @@ function App() {
               element={
                 <ProtectedRoute>
                   <AiAssistantPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Analyze Content (Unified Business Mode & Personal modes) */}
+            <Route
+              path="/analyze-content"
+              element={
+                <ProtectedRoute>
+                  <AnalyzeContentPage key="unified" mode="single" unified />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Business Suite Routes */}
+            <Route
+              path="/brand-analysis"
+              element={
+                <ProtectedRoute>
+                  <BusinessRoute>
+                    <BrandAnalysisPage />
+                  </BusinessRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/opinion-xray"
+              element={
+                <ProtectedRoute>
+                  <BusinessRoute>
+                    <OpinionXRayPage />
+                  </BusinessRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/competitor-comparison"
+              element={
+                <ProtectedRoute>
+                  <BusinessRoute>
+                    <CompetitorComparisonPage />
+                  </BusinessRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/trends-insights"
+              element={
+                <ProtectedRoute>
+                  <BusinessRoute>
+                    <TrendsInsightsPage />
+                  </BusinessRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/reports-ai"
+              element={
+                <ProtectedRoute>
+                  <BusinessRoute>
+                    <ReportsAiPage />
+                  </BusinessRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/data-sources"
+              element={
+                <ProtectedRoute>
+                  <BusinessRoute>
+                    <DataSourcesPage />
+                  </BusinessRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <BusinessRoute>
+                    <NotificationsPage />
+                  </BusinessRoute>
                 </ProtectedRoute>
               }
             />

@@ -7,6 +7,8 @@ class SingleAnalysisRequest(BaseModel):
     content: str = Field(min_length=1, max_length=25000)
     title: str | None = Field(default=None, max_length=120)
     source: str = Field(default="Manual Submission", max_length=60)
+    include_in_brand_analytics: bool = False
+    brand_name: str | None = Field(default=None, max_length=100)
 
     @model_validator(mode="after")
     def validate_non_blank(self):
@@ -20,6 +22,8 @@ class LongAnalysisRequest(BaseModel):
     content: str = Field(min_length=1, max_length=25000)
     title: str | None = Field(default=None, max_length=120)
     source: str = Field(default="Manual Submission", max_length=60)
+    include_in_brand_analytics: bool = False
+    brand_name: str | None = Field(default=None, max_length=100)
 
     @model_validator(mode="after")
     def validate_non_blank(self):
@@ -34,6 +38,8 @@ class MultipleAnalysisRequest(BaseModel):
     comments: list[str] | None = None
     title: str | None = Field(default=None, max_length=120)
     source: str = Field(default="Manual Submission", max_length=60)
+    include_in_brand_analytics: bool = False
+    brand_name: str | None = Field(default=None, max_length=100)
 
     @model_validator(mode="after")
     def validate_input(self):

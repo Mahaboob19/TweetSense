@@ -288,6 +288,19 @@ export default function DashboardNavbar({
                   ))}
                 </div>
               )}
+
+              {user?.account_type === "business" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotifOpen(false);
+                    navigate("/notifications");
+                  }}
+                  className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 text-center text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+                >
+                  View all notifications →
+                </button>
+              )}
             </div>
           )}
         </div>
