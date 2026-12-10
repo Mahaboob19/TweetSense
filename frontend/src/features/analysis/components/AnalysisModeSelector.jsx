@@ -1,10 +1,8 @@
-
 import {
   MessageSquareText,
   Layers3,
   ChartColumn,
 } from "lucide-react";
-import toast from "react-hot-toast";
 
 const modes = [
   {
@@ -39,17 +37,10 @@ export default function AnalysisModeSelector({
             key={mode.id}
             type="button"
             onClick={() => {
-              if (active) return;
-
-              if (mode.id !== "single") {
-                toast.info("This analysis module is coming next.");
-                return;
-              }
-
-              onSelect?.(mode.id);
+              if (!active) onSelect?.(mode.id);
             }}
             aria-pressed={active}
-            className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition sm:px-4 sm:text-sm ${
+            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition sm:flex-none sm:px-4 sm:text-sm ${
               active
                 ? "bg-blue-700 text-white shadow-md shadow-blue-700/15"
                 : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"

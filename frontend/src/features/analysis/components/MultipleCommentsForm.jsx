@@ -17,7 +17,7 @@ The battery life is disappointing and does not last long.
 Great product overall, but the price is too high.
 The design is beautiful and performance is smooth.`;
 
-export default function MultipleCommentsForm({ onAnalyze }) {
+export default function MultipleCommentsForm({ onAnalyze, isSubmitting = false }) {
   const [content, setContent] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [isReading, setIsReading] = useState(false);
@@ -80,9 +80,9 @@ export default function MultipleCommentsForm({ onAnalyze }) {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!content.trim()) return;
+    if ((!content.trim() && !selectedFile) || isSubmitting) return;
 
-    onAnalyze?.(content.trim());
+    onAnalyze?.({ content: content.trim(), file: selectedFile });
   };
 
   return (
@@ -196,11 +196,11 @@ export default function MultipleCommentsForm({ onAnalyze }) {
       <div className="mt-5 flex justify-end">
         <button
           type="submit"
-          disabled={!content.trim() || isReading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/15 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={(!content.trim() && !selectedFile) || isReading || isSubmitting}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/15 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
         >
           <Sparkles size={17} />
-          Analyze Sentiment
+          {isSubmitting ? "Analyzing..." : "Analyze Sentiment"}
         </button>
       </div>
     </form>

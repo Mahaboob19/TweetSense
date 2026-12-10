@@ -75,3 +75,20 @@ class LoginSchema(BaseModel):
                 raise ValueError("Business email is required.")
 
         return self
+
+
+class ForgotPasswordSchema(BaseModel):
+    account_type: Literal["personal", "business"] = "personal"
+    email: EmailStr
+
+
+class ResetPasswordSchema(BaseModel):
+    token: str = Field(min_length=16, max_length=256)
+    new_password: Password
+    confirm_password: str
+
+    @model_validator(mode="after")
+    def check_passwords(self):
+        if self.new_password != self.confirm_password:
+            raise ValueError("Passwords do not match.")
+        return self

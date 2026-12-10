@@ -14,14 +14,8 @@ import {
 } from 'lucide-react';
 
 import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
 
 import Navbar from '../../components/layout/Navbar';
-
-// Login functionality will be implemented in the Login module.
-function handleLogin() {
-  toast.info('Login functionality is coming soon.');
-}
 
 // ============================================
 // ANALYTICS VISUAL

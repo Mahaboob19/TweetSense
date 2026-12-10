@@ -12,13 +12,13 @@ However, the phone becomes slightly warm during heavy gaming. I also feel that t
 
 Overall, I am satisfied with the purchase. The performance, camera and battery life make it a good product, but there is still room for improvement.`;
 
-export default function LongPostForm({ onAnalyze }) {
+export default function LongPostForm({ onAnalyze, isSubmitting = false }) {
   const [content, setContent] = useState("");
 
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!content.trim()) return;
+    if (!content.trim() || isSubmitting) return;
 
     onAnalyze?.(content.trim());
   };
@@ -82,11 +82,11 @@ export default function LongPostForm({ onAnalyze }) {
       <div className="mt-5 flex justify-end">
         <button
           type="submit"
-          disabled={!content.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/15 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={!content.trim() || isSubmitting}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/15 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
         >
           <Sparkles size={17} />
-          Analyze Sentiment
+          {isSubmitting ? "Analyzing..." : "Analyze Sentiment"}
         </button>
       </div>
     </form>

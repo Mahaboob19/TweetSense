@@ -1,9 +1,9 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 import FormInput from '../../../components/common/FormInput';
 import PasswordInput from '../../../components/common/PasswordInput';
-
-import { useState } from 'react';
-import toast from 'react-hot-toast';
 import { registerUser } from '../services/authService';
 
 const industries = [
@@ -18,44 +18,63 @@ const industries = [
   'Other',
 ];
 
-function BusinessRegisterForm({ formData, onChange, onSubmit, loading }) {
-
+function BusinessRegisterForm({ formData, onChange }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
-const handleSubmit = async (event) => {
-  event.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-  if (isSubmitting) return;
+    if (isSubmitting) return;
 
-  setIsSubmitting(true);
+    if (formData.password !== formData.confirmPassword) {
+      toast.error('Passwords do not match.');
+      return;
+    }
 
-  try {
-    const payload = {
-      account_type: 'business',
-      company_name: formData.companyName,
-      industry: formData.industry,
-      contact_number: formData.contactNumber || null,
-      full_name: formData.fullName,
-      email: formData.email,
-      password: formData.password,
-      confirm_password: formData.confirmPassword,
-    };
+    if (formData.password.length < 8) {
+      toast.error('Password must contain at least 8 characters.');
+      return;
+    }
 
-    const result = await registerUser(payload);
+    if (
+      formData.contactNumber &&
+      !/^\+?[0-9\s-]{7,15}$/.test(formData.contactNumber)
+    ) {
+      toast.error('Please enter a valid contact number.');
+      return;
+    }
 
-    toast.success(result.message || 'Registration successful!');
-  } catch (error) {
-    const message = error.response?.data?.detail;
+    setIsSubmitting(true);
 
-    toast.error(
-      typeof message === 'string'
-        ? message
-        : 'Please check your registration details.'
-    );
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+    try {
+      const payload = {
+        account_type: 'business',
+        company_name: formData.companyName.trim(),
+        industry: formData.industry,
+        contact_number: formData.contactNumber?.trim() || null,
+        full_name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        confirm_password: formData.confirmPassword,
+      };
+
+      const result = await registerUser(payload);
+
+      toast.success(result.message || 'Registration successful! Please log in.');
+      navigate('/login?type=business', { replace: true });
+    } catch (error) {
+      const message = error.response?.data?.detail;
+
+      toast.error(
+        typeof message === 'string'
+          ? message
+          : 'Please check your registration details.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">

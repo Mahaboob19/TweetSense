@@ -5,13 +5,18 @@ export const registerUser = async (formData) => {
   return response.data;
 };
 
-export const loginUser = async (formData) => {
+export const loginUser = async (formData, rememberMe = true) => {
   const response = await api.post('/auth/login', formData);
 
   const { access_token, user } = response.data;
+  const storage = rememberMe ? localStorage : sessionStorage;
+  const otherStorage = rememberMe ? sessionStorage : localStorage;
 
-  sessionStorage.setItem('access_token', access_token);
-  sessionStorage.setItem('user', JSON.stringify(user));
+  otherStorage.removeItem('access_token');
+  otherStorage.removeItem('user');
+
+  storage.setItem('access_token', access_token);
+  storage.setItem('user', JSON.stringify(user));
 
   return response.data;
 };
@@ -21,7 +26,19 @@ export const getCurrentUser = async () => {
   return response.data;
 };
 
+export const forgotPassword = async (payload) => {
+  const response = await api.post('/auth/forgot-password', payload);
+  return response.data;
+};
+
+export const resetPassword = async (payload) => {
+  const response = await api.post('/auth/reset-password', payload);
+  return response.data;
+};
+
 export const logoutUser = () => {
   sessionStorage.removeItem('access_token');
   sessionStorage.removeItem('user');
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('user');
 };

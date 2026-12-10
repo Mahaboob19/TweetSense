@@ -1,12 +1,9 @@
-
 import {
   History,
   Smile,
   TriangleAlert,
   CircleCheck,
 } from "lucide-react";
-
-import { overviewStats } from "../data/overviewData";
 
 const icons = {
   history: History,
@@ -22,10 +19,37 @@ const styles = {
   mixed: "border-amber-100 bg-amber-50 text-amber-700",
 };
 
-export default function StatCards() {
+export default function StatCards({ stats, isBusiness = false }) {
+  const cards = [
+    {
+      title: isBusiness ? "Total Brand Analyses" : "Total Personal Analyses",
+      value: String(stats?.total_analyses ?? 0),
+      type: "total",
+      icon: "history",
+    },
+    {
+      title: "Positive Sentiment",
+      value: `${stats?.positive_percentage ?? 0}%`,
+      type: "positive",
+      icon: "smile",
+    },
+    {
+      title: "Negative Sentiment",
+      value: `${stats?.negative_percentage ?? 0}%`,
+      type: "negative",
+      icon: "alert",
+    },
+    {
+      title: "Mixed Sentiment",
+      value: String(stats?.mixed_count ?? 0),
+      type: "mixed",
+      icon: "circle-check",
+    },
+  ];
+
   return (
     <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {overviewStats.map((stat) => {
+      {cards.map((stat) => {
         const Icon = icons[stat.icon];
 
         return (
@@ -39,11 +63,8 @@ export default function StatCards() {
               <Icon size={23} />
             </div>
 
-            <div>
-              <p className="text-sm font-medium text-slate-500">
-                {stat.title}
-              </p>
-
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-slate-500">{stat.title}</p>
               <h2 className="mt-1 text-2xl font-bold text-slate-900">
                 {stat.value}
               </h2>

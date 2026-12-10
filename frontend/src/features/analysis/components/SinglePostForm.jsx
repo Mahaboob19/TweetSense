@@ -7,7 +7,7 @@ const MAX_CHARACTERS = 25000;
 const SAMPLE_POST =
   "I recently tried this new smartphone and I am genuinely impressed with its performance. The camera quality is excellent, the battery lasts all day, and the display is beautiful. However, the phone gets slightly warm during heavy gaming, and the price is a little higher than expected. Overall, I am happy with the purchase.";
 
-export default function SinglePostForm({ onAnalyze }) {
+export default function SinglePostForm({ onAnalyze, isSubmitting = false }) {
   const [content, setContent] = useState("");
 
   const handleSample = () => {
@@ -17,7 +17,7 @@ export default function SinglePostForm({ onAnalyze }) {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!content.trim()) return;
+    if (!content.trim() || isSubmitting) return;
 
     onAnalyze?.(content.trim());
   };
@@ -81,11 +81,11 @@ export default function SinglePostForm({ onAnalyze }) {
       <div className="mt-5 flex justify-end">
         <button
           type="submit"
-          disabled={!content.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/15 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={!content.trim() || isSubmitting}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-700/15 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
         >
           <Sparkles size={17} />
-          Analyze Sentiment
+          {isSubmitting ? "Analyzing..." : "Analyze Sentiment"}
         </button>
       </div>
     </form>
